@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sticker Maker</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            color: #4a4a4a;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        label {
+            background: #6a82fb;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        label:hover {
+            background: #0687f5;
+        }
+        button {
+            background: #34d058;
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+            display: none; /* Shown via JS */
+        }
+        button:hover {
+            background: #28a745;
+        }
+        #status {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        a#download-link {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Instant Sticker Maker</h1>
+        <p>Upload any image to get a WhatsApp/Telegram-ready sticker PNG.</p>
+        <label for="image-upload">Choose Image</label>
+        <input type="file" id="image-upload" accept="image/*">
+        <button id="upload-btn">Convert to Sticker</button>
+        <div id="status"></div>
+        <a id="download-link"></a>
+    </div>
+
+    <script>
+        const input = document.getElementById('image-upload');
+        const label = document.querySelector('label');
+        const btn = document.getElementById('upload-btn');
+        const status = document.getElementById('status');
+        const downloadLink = document.getElementById('download-link');
+
+        input.addEventListener('change', () => {
+            if (input.files.length > 0) {
+                label.textContent = input.files[0].name;
+                btn.style.display = 'block';
+            }
+        });
+
+        btn.addEventListener('click', async () => {
+            status.textContent = 'Processing...';
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('image', input.files[0]);
+
+            try {
+                const response = await fetch('/upload', { method: 'POST', body: formData });
+                if (!response.ok) {
+                    const error = await response.json();
+                    status.textContent = error.error;
+                    return;
+                }
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                downloadLink.href = url;
+                downloadLink.download = 'sticker.png';
+                downloadLink.click();
+                status.textContent = 'Sticker ready! Downloading...';
+            } catch (err) {
+                status.textContent = 'Error: ' + err.message;
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
